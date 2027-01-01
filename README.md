@@ -1,6 +1,6 @@
 # YAM Live Imitation
 
-Single-GPU adaptation of [Live Imitation](https://github.com/Aneeshers/live-imitation/tree/4352f4c094b904516494c038967e94f0ba9143ca) by Aneesh Muppidi, Lars Ankile, John Hua Yao, Ajay Sridhar, Jiajun Wu and Chelsea Finn. Uses the [Karma YAM teaching branch](https://github.com/SRA-VJTI/karma/tree/30578d8ce5a394f9056ff7a9fabdb5e0d9c73946) for two hand-guided YAMs and three cameras. No Quest, pedal, or private lab checkout required.
+Single-GPU adaptation of [Live Imitation](https://github.com/Aneeshers/live-imitation/tree/4352f4c094b904516494c038967e94f0ba9143ca) by Aneesh Muppidi, Lars Ankile, John Hua Yao, Ajay Sridhar, Ji Woong Kim and Chelsea Finn. Uses the [Karma YAM teaching branch](https://github.com/SRA-VJTI/karma/tree/30578d8ce5a394f9056ff7a9fabdb5e0d9c73946) for two hand-guided YAMs and three cameras. No Quest, pedal, or private lab checkout required.
 
 **Experimental.** The motor-free CPU tests cover training and inference. RTX 4090 memory, control deadlines, installed handles, camera placement and physical transitions still require lab validation. Do not leave a robot unattended. Read [LAB.md](LAB.md) before connecting hardware.
 
