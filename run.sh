@@ -23,7 +23,7 @@ case ${1:-help} in
       unset PYTHONPATH
       exec .deps/karma/.venv/bin/karma "$@"
     fi
-    if [[ $mode == live ]]; then : "${LI_TOKEN:?Set LI_TOKEN on both machines}"; fi
+    if [[ $mode == live && ${1:-} != --help && ${1:-} != -h ]]; then : "${LI_TOKEN:?Set LI_TOKEN on both machines}"; fi
     exec "$py" "$mode.py" "$@" ;;
   *) echo "Usage: bash run.sh benchmark|learner|smoke|live|karma [args]"; exit 2 ;;
 esac
