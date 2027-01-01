@@ -6,6 +6,8 @@ import json
 import numpy as np
 from openpi_control import teaching, cli
 from openpi_control.types import ArmMode, PositionCommand
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent / ".deps" / "stanford"))
 from yam import ARMS, Arms, VIEWS
 
 
