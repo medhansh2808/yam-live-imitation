@@ -2,7 +2,7 @@ name: Verify clean installs
 on:
   workflow_dispatch:
   push:
-    paths: [setup.sh, .github/workflows/install.yml]
+    paths: [setup.sh, run.sh, karma_smoke.py, .github/workflows/install.yml]
 permissions:
   contents: read
 jobs:
@@ -27,6 +27,7 @@ jobs:
           bash run.sh karma teach --help
           bash run.sh smoke
           bash run.sh live --help
+          .deps/karma/.venv/bin/python karma_smoke.py
       - if: matrix.target == 'learner'
         run: bash run.sh learner --help
         env:
