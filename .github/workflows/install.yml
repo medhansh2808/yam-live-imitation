@@ -1,0 +1,33 @@
+name: Verify clean installs
+on:
+  workflow_dispatch:
+  push:
+    paths: [setup.sh, .github/workflows/install.yml]
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [learner, robot]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --user --break-system-packages uv
+      - run: bash setup.sh sources
+      - if: matrix.target == 'robot'
+        run: sudo bash .deps/karma/scripts/install_build_deps_ubuntu.sh
+      - run: bash setup.sh ${{ matrix.target }}
+      - if: matrix.target == 'robot'
+        run: |
+          bash run.sh karma teach --help
+          bash run.sh smoke
+          bash run.sh live --help
+      - if: matrix.target == 'learner'
+        run: bash run.sh learner --help
+        env:
+          LI_TOKEN: ci-local-only
