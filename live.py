@@ -110,6 +110,25 @@ def run(actor, screen, failures):
         time.sleep(.002)
 
 
+def fault_hold(arms, screen, error):
+    """Latch a fault. Never resume a plan or initiate teaching from a fault."""
+    arms.hold()
+    print(f"FAULT: {error}. HOLD requested. Support both arms before F10 to power down.",
+          flush=True)
+    font = pygame.font.SysFont(None, 27)
+    pygame.event.clear()
+    while True:
+        screen.fill((70, 14, 14))
+        for i, msg in enumerate(("FAULT | HOLD requested | verify physically", str(error)[:80],
+                                 "Support both arms, then F10 to power down. No automatic resume.")):
+            screen.blit(font.render(msg, True, (255, 240, 230)), (20, 40 + i * 44))
+        pygame.display.flip()
+        for event in pygame.event.get():
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_F10:
+                return
+        time.sleep(.03)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--hardware", action="store_true", required=True)
@@ -122,6 +141,10 @@ def main():
     p.add_argument("--port", type=int, default=8299)
     args = p.parse_args()
     args.rig = "yam_bimanual"
+    buses = [item.partition("=") for item in args.interface]
+    if (len(buses) != 2 or {name for name, _, _ in buses} != {"left", "right"}
+            or any(not bus for _, _, bus in buses) or buses[0][2] == buses[1][2]):
+        p.error("Specify distinct left=BUS and right=BUS interfaces")
     from openpi_control import cameras, cli, teaching
     cfg, hello, bounds, step = settings(args.limits)
     rig = cli._configured_rig(args)
@@ -151,7 +174,11 @@ def main():
         try:
             arms = Arms({a.name: a.arm for a in live}, profiles, bounds, step, args.allow_motion)
             actor = ManualReset(arms, views, None, learner, cfg, None, "poly3", 1.)
-            run(actor, screen, errors)
+            try:
+                run(actor, screen, errors)
+            except Exception as error:
+                fault_hold(arms, screen, error)
+                raise
         finally:
             try:
                 if arms is not None:
