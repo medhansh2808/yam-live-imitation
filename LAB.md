@@ -38,7 +38,7 @@ A new run waits for demonstrations. Reuse the same run directory to restore its 
 
 ## 3. Practice and record
 
-**This step energizes both arms.** Example for RealSense cameras. Replace every device value. For UVC use `--camera top=/dev/videoN` and equivalent wrist options. Keep the independent stop accessible. Hold and support the arms before exit. Loss of focus, stale feedback, rejected chunks and errors can end the process and de-energize in place without parking.
+**This step energizes both arms.** Example for RealSense cameras. Replace every device value. For UVC use `--camera top=/dev/videoN` and equivalent wrist options. Keep the independent stop accessible. Hold and support the arms before exit. During the control loop, loss of focus, stale feedback or rejected chunks request HOLD and latch a fault. Verify both arms physically. There is no automatic resume. Support both arms before F10. Ctrl+C, a failed hold or a process error can still de-energize in place without parking.
 
 ```bash
 # Robot shell, from repo root with LI_TOKEN set
@@ -62,7 +62,7 @@ Default mode permits manual teaching only. All shortcuts are in the focused pyga
 | REPLAY | Stop | Stop | Stop |
 | REVIEW | Accept completed replay | Reject | |
 
-F10 or Escape exits and powers down. No automatic park. Only finished pending episodes are committed on normal exit. An open episode is lost. During normal operation the previous pending episode commits on starting the next one or before a replay. Check the learner's episode count and `episodes.jsonl` before ending a session. Wait for the controller to finish uploading before closing the learner.
+During normal operation F10 or Escape exits and powers down. A latched fault accepts F10 only. No automatic park. Only finished pending episodes are committed on normal exit. An open episode is lost. During normal operation the previous pending episode commits on starting the next one or before a replay. Check the learner's episode count and `episodes.jsonl` before ending a session. Wait for the controller to finish uploading before closing the learner.
 
 ## 4. Supervised policy trials
 
