@@ -1,6 +1,6 @@
 """YAM hardware boundary. Internal units are radians and native 0=closed, 1=open."""
 import time
-import cv2
+from hardware.cameras import policy_crop
 import numpy as np
 
 ARMS = ("left", "right")
@@ -34,7 +34,9 @@ class Cameras:
                 raise ValueError(reader.pixel_format)
             rgb = frame if reader.pixel_format == "rgb8" else frame[:, :, ::-1]
             views[name] = rgb
-            crops.append(cv2.resize(rgb, (128, 128), interpolation=cv2.INTER_AREA))
+            h, w = rgb.shape[:2]
+            side = min(h, w)
+            crops.append(policy_crop(rgb, [(w - side) // 2, (h - side) // 2, side]))
         return dict(views=views, image=np.concatenate(crops, axis=2))
 
 
