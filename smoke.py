@@ -50,6 +50,45 @@ def check():
     img = Cameras(readers).read()["image"]
     assert img.shape == (128, 128, 9)
     assert list(img[0, 0, ::3]) == [0, 1, 2]
+    # Exercise a full manual demo, reset, policy start and intervention without hardware.
+    from queue import Queue
+    import time
+    learner = SimpleNamespace(info={"ready":True, "autonorm":10}, uploads=Queue(),
+                              requests=Queue(), replies=Queue(), uploading=False)
+    class FakeArms:
+        dim = 14
+        enabled = True
+        floating = False
+        def read(self):
+            return sample(0)
+        def hold(self):
+            self.floating = False
+        def float(self):
+            self.floating = True
+    arms = FakeArms()
+    cfg = dict(rate=20, prefetch=1, speed=.2, gripper_speed=.2,
+               accel_limits=[10.]*7, stop_hold_seconds=0)
+    a = live.ManualReset(arms, Cameras(readers), None, learner, cfg, None, "poly3", 1.)
+    def tick(key=None):
+        a.tick({key} if key else set(), time.monotonic())
+    tick("left")
+    tick("left")
+    assert a.phase == "HUMAN" and arms.floating
+    tick()
+    a.next_tick = 0
+    tick("left")
+    assert a.phase == "STOPPED" and not arms.floating
+    tick()
+    tick("right")
+    assert a.phase == "READY"
+    tick("right")
+    tick("left")
+    assert a.phase == "PRIMING" and learner.uploads.qsize() == 1
+    tick("right")
+    assert a.phase == "SETTLE" and not a.queue
+    tick()
+    assert a.phase == "HUMAN" and arms.floating
+    print("PASS: actor transitions and policy takeover")
     print("PASS: RGB order, function keys, HDF5, policy exclusion and segment padding")
 
 
