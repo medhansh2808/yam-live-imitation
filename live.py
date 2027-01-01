@@ -1,5 +1,6 @@
 """Interactive YAM actor. No hardware imports until --hardware."""
 import argparse
+from dataclasses import replace
 import json
 import threading
 import time
@@ -148,6 +149,17 @@ def main():
     from openpi_control import cameras, cli, teaching
     cfg, hello, bounds, step = settings(args.limits)
     rig = cli._configured_rig(args)
+    # The pinned rig has nonzero placeholder D405 serials. Explicit UVC paths
+    # must select OpenCV as well as overriding discovery.
+    devices = cameras.parse_camera_overrides(args.camera)
+    serials = cli._parse_interface_overrides(args.camera_serial)
+    if (set(devices) & set(serials) or set(devices) | set(serials) != set(VIEWS)
+            or len(set(devices.values())) != len(devices)
+            or len(set(serials.values())) != len(serials)):
+        p.error("Provide one distinct --camera path or --camera-serial per view")
+    rig = replace(rig, cameras=tuple(
+        replace(cam, backend="opencv", serial="0", device=devices[cam.name])
+        if cam.name in devices else cam for cam in rig.cameras))
     profiles = teaching.load_profiles(args.config, rig.names)
     failures, reports = cli.preflight_rig(rig)
     for name, checks in reports:
