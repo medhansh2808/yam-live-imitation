@@ -25,6 +25,7 @@ jobs:
       - if: matrix.target == 'robot'
         run: |
           bash run.sh karma teach --help
+          bash run.sh karma teach --backend flash-aloha --check --simulate-only
           bash run.sh smoke
           bash run.sh live --help
           .deps/karma/.venv/bin/python karma_smoke.py
