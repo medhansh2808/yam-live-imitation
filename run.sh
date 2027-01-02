@@ -54,6 +54,7 @@ PY
     py=.deps/karma/.venv/bin/python
     if [[ $mode == karma ]]; then
       unset PYTHONPATH
+      if [[ ${1:-} == teach ]]; then exec "$py" karma_teach.py "$@"; fi
       exec .deps/karma/.venv/bin/karma "$@"
     fi
     if [[ $mode == live && ${1:-} != --help && ${1:-} != -h ]]; then : "${LI_TOKEN:?Set LI_TOKEN on both machines}"; fi
