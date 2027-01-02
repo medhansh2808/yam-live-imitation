@@ -37,7 +37,7 @@ case ${1:-sources} in
     if [[ $1 != learner ]]; then
       cd .deps/karma
       ./scripts/build_deps.sh
-      UV_HTTP_TIMEOUT=300 uv sync --locked --python 3.12
+      UV_HTTP_TIMEOUT=300 python3 "$root/build_diagnostics.py"
       uv pip install --python .venv/bin/python pygame h5py
     fi ;;
   *) echo 'Usage: bash setup.sh [sources|learner|robot|both]'; exit 2 ;;
