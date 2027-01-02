@@ -2,7 +2,7 @@ name: Verify clean installs
 on:
   workflow_dispatch:
   push:
-    paths: [setup.sh, run.sh, karma_smoke.py, .github/workflows/install.yml]
+    paths: [flash_native.py, flash_teach.py, build_diagnostics.py, setup.sh, run.sh, karma_smoke.py, .github/workflows/install.yml]
 permissions:
   contents: read
 jobs:
@@ -25,6 +25,8 @@ jobs:
       - if: matrix.target == 'robot'
         run: |
           bash run.sh karma teach --help
+          bash run.sh karma teach --write-config runs/teaching.json
+          bash run.sh karma teach --backend flash-aloha --arm right --interface right=can_right --rig yam_bimanual --verify
           bash run.sh karma teach --backend flash-aloha --check --simulate-only
           bash run.sh smoke
           bash run.sh live --help
