@@ -127,3 +127,46 @@ def check_parking():
 
 if __name__ == "__main__":
     check_parking()
+
+
+def check_karma_teach():
+    import karma_teach
+    from unittest.mock import Mock, patch
+    import sys
+    from types import SimpleNamespace as NS
+
+    src = Path(".deps/karma/src/openpi_control/teaching.py").read_text()
+    code = karma_teach.adapt(src[src.index("def run_cli("):])
+    mode = object()
+    arm = NS(capabilities=NS(supports_move_to_ready=True))
+    entry = NS(name="right", arm=arm)
+    args = NS(write_config=None, config=True, fps=30, record=False, arm="right", task=None)
+    for reason, fresh, expected in [
+        ("interrupted", True, True), ("source stopped", True, False),
+        ("interrupted", False, False), ("fault", True, False)
+    ]:
+        arm.latest_state = NS(is_fresh=lambda age: fresh, monotonic_timestamp=1.1,
+                              mode=mode, effector=object())
+        cli, record = Mock(), Mock()
+        cli.preflight_rig.return_value = (0, [])
+        cli.power_up.return_value = (object(), [entry])
+        record.record_session.return_value = NS(ended_by=reason)
+        if reason == "fault":
+            record.record_session.side_effect = RuntimeError("simulated fault")
+        ns = dict(__package__="fake_karma", TeachingSource=Mock(), console_event=None,
+                  ArmMode=NS(HOLD=mode), load_profiles=Mock(), confirmed=karma_teach.confirmed)
+        exec(code, ns)
+        package = NS(cli=cli, record=record, cameras=Mock())
+        with patch.dict(sys.modules, fake_karma=package), patch(
+                "karma_teach.time.monotonic", side_effect=[1.,1.2,3.]):
+            try:
+                ns["run_cli"](args, "test")
+            except RuntimeError:
+                assert reason == "fault"
+        cli.power_down.assert_called_once()
+        assert cli.power_down.call_args.kwargs["park"] is expected
+    print("PASS: Karma teach interruption, q, stale feedback and fault cleanup")
+
+
+if __name__ == "__main__":
+    check_karma_teach()
