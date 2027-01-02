@@ -23,6 +23,7 @@ cpp = r"""
 #include <algorithm>
 #include <unistd.h>
 #define PI_WARN(...)
+#define PI_ERROR(...)
 #define PI_INFO(...)
 enum class ReturnCode {SUCCESS, BUSY, INVALID_PARAM, HARDWARE_FAULT, NOT_INITIALIZED};
 float clipping(float t,float l,float h){return std::clamp(t,l,h);}
