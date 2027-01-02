@@ -53,13 +53,19 @@ if __name__ == "__main__":
     original = path.read_text()
     if original.count(before) != 1:
         raise SystemExit("Unexpected Karma source. Check pinned revision.")
+    from flash_native import edits, MARKER
+    files = edits()
+    originals = {f: f.read_text() for f in files}
+    files[path] = files[path].replace(before, after)
     try:
-        path.write_text(original.replace(before, after))
+        for file, data in files.items():
+            file.write_text(data)
         subprocess.run(["uv", "sync", "--locked", "--inexact", "--python", "3.12",
                         "--reinstall-package", "karma"], check=True)
     finally:
-        path.write_text(original)
+        for file, data in originals.items():
+            file.write_text(data)
     nodes = list(Path(".venv").glob("lib/python*/site-packages/openpi_control/bin/pi_control_node"))
-    if not any(b"teaching trip:" in node.read_bytes() for node in nodes):
+    if not any(MARKER.encode() in node.read_bytes() and b"teaching trip:" in node.read_bytes() for node in nodes):
         raise SystemExit("Diagnostic marker missing from installed native node")
     print("Verified native teaching diagnostics")
