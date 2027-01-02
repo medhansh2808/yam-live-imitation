@@ -94,3 +94,36 @@ def check():
 
 if __name__ == "__main__":
     check()
+
+
+def check_parking():
+    from practice_right import practice
+    from unittest.mock import patch
+    from types import SimpleNamespace as NS
+    hold = object()
+    for reason, confirmed, expected in [
+        ("interrupted", True, True), ("source stopped", True, False),
+        ("interrupted", False, False), ("fault", True, False)
+    ]:
+        calls = []
+        state = NS(monotonic_timestamp=1.1, is_fresh=lambda age: True,
+                   mode=hold if confirmed else None, effector=object())
+        arm = NS(capabilities=NS(supports_move_to_ready=True), latest_state=state)
+        cli = NS(power_up=lambda rig: (None, [NS(name="right", arm=arm)]),
+                 power_down=lambda *a, park: calls.append(park))
+        teaching = NS(TeachingSource=lambda *a: NS(close=lambda: None), console_event=None)
+        def session(**kwargs):
+            if reason == "fault":
+                raise RuntimeError("simulated fault")
+            return NS(ended_by=reason)
+        with patch("practice_right.time.monotonic", side_effect=[1.,1.2,3.]):
+            try:
+                practice(cli, teaching, NS(record_session=session, MemorySink=dict), None, {}, hold)
+            except RuntimeError:
+                assert reason == "fault"
+        assert calls == [expected], calls
+    print("PASS: interrupt parking decisions")
+
+
+if __name__ == "__main__":
+    check_parking()
