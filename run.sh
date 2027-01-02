@@ -53,12 +53,15 @@ PY
     shift
     py=.deps/karma/.venv/bin/python
     if [[ $mode == karma ]]; then
-      unset PYTHONPATH
+      unset PYTHONPATH YAM_FLASH_TEACH_V1
       if [[ ${1:-} == teach ]]; then
         for arg in "$@"; do
           if [[ $arg == --backend || $arg == --backend=* ]]; then
             shift
-            exec "$py" flash_feedback.py "$@"
+            for opt in "$@"; do
+              if [[ $opt == --check ]]; then exec "$py" flash_feedback.py "$@"; fi
+            done
+            exec "$py" flash_teach.py "$@"
           fi
         done
         exec "$py" karma_teach.py "$@"
